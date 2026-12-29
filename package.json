@@ -1,0 +1,155 @@
+{
+  "name": "corridorkey-studio",
+  "productName": "CorridorKey 2.0 Studio",
+  "version": "0.0.0",
+  "description": "Desktop/web GUI for the CorridorKey 2.0 AI keying engine, by Moni Visual Pro.",
+  "author": "Moni Visual Pro",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx server/index.ts",
+    "build": "vite build && npm run build:server",
+    "build:server": "esbuild server/index.ts --bundle --platform=node --format=cjs --outfile=electron/embedded_server.cjs --external:vite",
+    "start": "cross-env NODE_ENV=production tsx server/index.ts",
+    "lint": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "npm run lint && npm test && npm run build",
+    "licenses": "node scripts/gen-third-party-licenses.mjs",
+    "electron": "electron electron/main.cjs",
+    "pack:win": "npm run build && node scripts/prepare-installer.mjs && electron-builder --win --publish never",
+    "pack:mac": "npm run build && node scripts/prepare-installer.mjs && electron-builder --mac --x64 --arm64 --publish never",
+    "pack:linux": "npm run build && node scripts/prepare-installer.mjs && electron-builder --linux --publish never",
+    "installer:win": "npm run pack:win && node scripts/build-inno.mjs",
+    "test:batch": "python3 -W ignore tests/batch/test_batch.py",
+    "test:ui": "python3 tests/ui/run.py",
+    "test:ui:hint": "cross-env UI_SCRIPT=hintmate.py python3 tests/ui/run.py",
+    "test:ui:passes": "cross-env UI_SCRIPT=passes.py python3 tests/ui/run.py",
+    "test:ui:models": "cross-env UI_SCRIPT=models.py python3 tests/ui/run.py",
+    "test:ui:scopes": "cross-env UI_SCRIPT=scopes.py python3 tests/ui/run.py",
+    "test:ui:viewer": "cross-env UI_SCRIPT=viewer.py python3 tests/ui/run.py",
+    "test:ui:backdrop": "cross-env UI_SCRIPT=backdrop.py python3 tests/ui/run.py",
+    "test:passes": "python3 -W ignore tests/passes/test_passes.py && python3 -W ignore tests/passes/test_propagate.py && python3 -W ignore tests/passes/test_segment.py"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "cross-env": "^7.0.3",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0"
+  },
+  "build": {
+    "appId": "com.monivisualpro.corridorkey2studio",
+    "productName": "CorridorKey 2.0 Studio",
+    "directories": {
+      "output": "dist_electron",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "scripts/*.py",
+      "LICENSE",
+      "NOTICE.md",
+      "THIRD_PARTY_LICENSES.md",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "engine",
+        "to": "engine",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**",
+          "!**/venv/**",
+          "!**/weights/corridorkey_v2.safetensors",
+          "!**/vfms/**"
+        ]
+      }
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable",
+        "zip"
+      ],
+      "artifactName": "CorridorKey-2.0-Studio-${version}-win-${arch}.${ext}"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.video",
+      "artifactName": "CorridorKey-2.0-Studio-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "target": [
+        "deb",
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Video",
+      "executableName": "corridorkey-studio",
+      "maintainer": "Moni Visual Pro <noreply@users.noreply.github.com>",
+      "synopsis": "AI green-screen keyer GUI for CorridorKey 2.0",
+      "description": "Local GUI for the CorridorKey 2.0 AI keyer: import clips, render alpha, foreground and cutout passes and review them. Requires an NVIDIA RTX GPU.",
+      "artifactName": "CorridorKey-2.0-Studio-${version}-linux-${arch}.${ext}"
+    },
+    "copyright": "Copyright (c) 2026 Moni Visual Pro (MIT). Engine: Corridor Digital, see NOTICE.md",
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "build/LICENSES_COMBINED.txt",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "CorridorKey-2.0-Studio-${version}-win-setup.${ext}",
+      "shortcutName": "CorridorKey 2.0 Studio"
+    },
+    "portable": {
+      "artifactName": "CorridorKey-2.0-Studio-${version}-win-portable.${ext}"
+    },
+    "dmg": {
+      "title": "CorridorKey 2.0 Studio ${version}"
+    },
+    "deb": {
+      "recommends": [
+        "python3 (>= 3.10)",
+        "python3-venv",
+        "python3-pip",
+        "ffmpeg",
+        "git"
+      ]
+    }
+  },
+  "homepage": "https://github.com/YOUR-USER/corridorkey-studio",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YOUR-USER/corridorkey-studio.git"
+  },
+  "engineRevision": "2"
+}

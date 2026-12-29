@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist_electron/
+electron/embedded_server.cjs
+data/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+# engine runtime artefacts (downloaded on demand, never committed)
+engine/*/venv/
+engine/*/vfms/
+engine/*/weights/corridorkey_v2.safetensors
+__pycache__/
+build/LICENSES_COMBINED.txt
+installer/LICENSES_COMBINED.txt

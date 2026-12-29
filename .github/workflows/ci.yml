@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Type-check, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # The tests render real (tiny) videos through ffmpeg.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - run: npm ci
+
+      # The passes script (tested here with a synthetic scene) needs numpy and OpenCV.
+      - name: Python packages for the passes tests
+        run: pip install numpy opencv-python-headless
+
+      - name: Type-check
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Build interface and embedded server
+        run: npm run build
+
+      - name: install.bat control-flow scenarios
+        run: npm run test:batch
+
+      - name: Python scripts compile
+        run: python -m py_compile scripts/ck_client.py scripts/ck_watch_folder.py scripts/ck_passes.py scripts/ck_segment.py scripts/ck_propagate.py
+
+      # The passes maths (depth, normals, AO, flat colour, specular, EXR writer) on an exact synthetic scene.
+      - name: Passes engine tests
+        run: npm run test:passes
+
+      # Fail the build if a copyleft library sneaks into the production dependencies.
+      - name: Licence guard
+        run: |
+          npm run licenses
+          if grep '^Summary:' THIRD_PARTY_LICENSES.md | grep -Ei 'gpl|agpl|sspl|commons-clause'; then
+            echo "::error::A copyleft licence was found in production dependencies"; exit 1
+          fi
+          git diff --stat THIRD_PARTY_LICENSES.md || true
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: dist
+          retention-days: 7
+
+  # Drives the real interface in Chromium (import, render, compare slider, matte tools, sequences).
+  # Non-blocking until it has proven stable on GitHub's runners.
+  ui:
+    name: Browser smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: npm ci
+      - run: npm run build
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: pip install numpy opencv-python-headless pillow
+      - run: npm run test:ui
+      - run: npm run test:ui:hint
+      - run: npm run test:ui:passes
+      - run: npm run test:ui:backdrop
+      - run: npm run test:ui:viewer
+      - run: npm run test:ui:scopes
+      - run: npm run test:ui:models

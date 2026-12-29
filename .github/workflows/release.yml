@@ -1,0 +1,191 @@
+name: Release
+
+# Builds every download for CorridorKey 2.0 Studio and drafts a GitHub release.
+#
+#   Windows : setup .exe (NSIS), portable .exe, portable .zip, optional Inno Setup .exe
+#   macOS   : .dmg and portable .zip, for Apple Silicon (arm64) and Intel (x64)
+#   Linux   : .deb, portable AppImage, portable .tar.gz
+#
+# Release: bump "version" in package.json, commit, then
+#   git tag v2.2.0 && git push --follow-tags
+# (the tag must equal the package.json version). Use "Run workflow" for a test build
+# that only produces downloadable artifacts and does not create a release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # The .deb needs a project homepage. Use this repository's address.
+  HOMEPAGE: ${{ github.server_url }}/${{ github.repository }}
+
+jobs:
+  verify:
+    name: Verify (types, tests, version)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: npm ci
+
+      - name: Tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          if [ "$PKG" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${PKG}"; exit 1
+          fi
+
+      - run: npm run lint
+      - run: npm test
+
+  windows:
+    name: Windows (.exe setup, portable)
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run licenses
+      - name: Set homepage
+        shell: bash
+        run: npm pkg set homepage="$HOMEPAGE" repository.url="git+$HOMEPAGE.git"
+
+      - name: Build setup.exe, portable.exe and portable.zip
+        run: npm run pack:win
+        env:
+          # Optional code signing: add repository secrets WIN_CSC_LINK (base64 .pfx or URL)
+          # and WIN_CSC_KEY_PASSWORD. Without them the build is unsigned.
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+
+      # Extra, optional installer. A problem here must never block the release.
+      - name: Build Inno Setup installer (optional)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          node scripts/build-inno.mjs
+        env:
+          ISCC: C:\Program Files (x86)\Inno Setup 6\ISCC.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist_electron/*.exe
+            dist_electron/*.zip
+            dist_electron/installer/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    name: macOS (.dmg, portable zip)
+    needs: verify
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run licenses
+      - name: Set homepage
+        run: npm pkg set homepage="$HOMEPAGE" repository.url="git+$HOMEPAGE.git"
+      - name: Build .dmg and .zip for arm64 and x64
+        run: npm run pack:mac
+        env:
+          # Unsigned build. To sign and notarise add CSC_LINK, CSC_KEY_PASSWORD and the
+          # APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD / APPLE_TEAM_ID secrets and remove this line.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: |
+            dist_electron/*.dmg
+            dist_electron/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: Linux (.deb, AppImage, tar.gz)
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run licenses
+      - name: Set homepage
+        run: npm pkg set homepage="$HOMEPAGE" repository.url="git+$HOMEPAGE.git"
+      - name: Build .deb, AppImage and tar.gz
+        run: npm run pack:linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist_electron/*.deb
+            dist_electron/*.AppImage
+            dist_electron/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Draft GitHub release
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Checksums
+        run: |
+          cd release
+          ls -la
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: release/*
+          body: |
+            ## Downloads
+            | System | Installer | Portable (no install) |
+            |---|---|---|
+            | Windows 10/11 | `…-win-setup.exe` (alternative: `…-win-inno-setup.exe`) | `…-win-portable.exe`, `…-win-x64.zip` |
+            | macOS | `…-mac-arm64.dmg` (Apple Silicon) / `…-mac-x64.dmg` (Intel) | `…-mac-*.zip` |
+            | Debian / Ubuntu | `…-linux-amd64.deb` | `….AppImage`, `…-linux-x64.tar.gz` |
+
+            Then open **Setup → Install engine** and **Models → Download everything missing**.
+            An NVIDIA RTX 30-series or newer GPU is required (Windows or Linux). Verify downloads with `SHA256SUMS.txt`.
+            Builds are unsigned unless signing secrets were configured: Windows SmartScreen and macOS Gatekeeper may warn.
+
+            ## Licences
+            GUI: MIT. CorridorKey engine and weights: Corridor Key Licence 2.0 (not MIT). See `NOTICE.md`.
