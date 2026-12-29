@@ -104,14 +104,3 @@ tests/         node:test suites
 * **CorridorKey engine and weights**: Corridor Key Licence 2.0 (CC BY-NC-SA 4.0 + extra terms), see [`engine/CorridorKey2.0/LICENSE`](engine/CorridorKey2.0/LICENSE). Not MIT, not relicensed.
 * **More**: build and release guide in [`docs/BUILDING.md`](docs/BUILDING.md), roadmap and gap analysis in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 * **Other models and libraries**: see [`NOTICE.md`](NOTICE.md), [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and the engine's `THIRD_PARTY_NOTICES.md`. The same information is shown in the app's **Licenses** tab.
-
-## Download progress
-Models show size and KB/s. Engine setup shows an estimated KB/s, measured from pip's download folders (`data/pip`). `0 KB/s` can mean pip is unpacking or installing; check the log.
-
-## Updates
-The app reads `latest.json` from Moni Visual Pro's Firebase Hosting and Cloudflare Worker (softwareId `corridorkey-studio`), verifies SHA-256 and installs only when you click. To release: `npm version X.Y.Z --no-git-tag-version`, commit, push tag `vX.Y.Z`, publish the draft release, then approve it in the admin panel. A portable Windows copy is updated by hand.
-
-## Installers and releases
-
-* Windows installer (Inno Setup), portable build, macOS and Linux builds: `npm run installer:win`, or push a `vX.Y.Z` tag and let `.github/workflows/release.yml` build everything. Details in [`docs/BUILDING.md`](docs/BUILDING.md).
-* `install.bat` installs Node, Python, Git and FFmpeg through winget and builds the app from source.
