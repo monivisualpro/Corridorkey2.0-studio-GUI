@@ -159,6 +159,9 @@ export interface SetupTask {
   step: string;
   stepIndex: number;
   stepCount: number;
+  /** Estimated from the growth of pip's download folders. */
+  downloadedBytes?: number;
+  bytesPerSec?: number;
   logs: string[];
   startedAt: string;
   finishedAt?: string;

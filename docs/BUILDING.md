@@ -4,7 +4,7 @@
 
 | System | Installer | Portable (no install) |
 |---|---|---|
-| Windows 10/11 | `CorridorKey-2.0-Studio-<ver>-win-setup.exe` (NSIS, per-user, shows both licences). Optional alternative: `...-win-inno-setup.exe` (Inno Setup, can install Python/Git/FFmpeg for you) | `...-win-portable.exe` (single file), `...-win-x64.zip` |
+| Windows 10/11 | `Corridorkey2.0-studio-GUI-<ver>-win-setup.exe` (NSIS, per-user, shows both licences). Optional alternative: `...-win-inno-setup.exe` (Inno Setup, can install Python/Git/FFmpeg for you) | `...-win-portable.exe` (single file), `...-win-x64.zip` |
 | macOS | `...-mac-arm64.dmg` (Apple Silicon), `...-mac-x64.dmg` (Intel) | `...-mac-arm64.zip`, `...-mac-x64.zip` |
 | Debian / Ubuntu | `...-linux-amd64.deb` (recommends python3, ffmpeg, git) | `...x86_64.AppImage`, `...-linux-x64.tar.gz` |
 

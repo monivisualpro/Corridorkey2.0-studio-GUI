@@ -83,6 +83,12 @@ async function start() {
   const engine = prepareEngine();
   if (engine) process.env.CK_ENGINE_DIR = engine;
 
+  globalThis.ckDesktop = {
+    open: (file) => shell.openPath(file),
+    show: (file) => shell.showItemInFolder(file),
+    relaunch: (file) => app.relaunch({ execPath: file, args: [] }),
+    quit: () => setTimeout(() => app.quit(), 500),
+  };
   require('./embedded_server.cjs');
   await waitForServer(port);
 
@@ -92,7 +98,7 @@ async function start() {
     minWidth: 960,
     minHeight: 640,
     backgroundColor: '#0a0e15',
-    title: 'CorridorKey 2.0 Studio',
+    title: 'Corridorkey2.0 studio-GUI',
     icon: path.join(__dirname, '..', 'public', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
@@ -120,7 +126,7 @@ app.on('second-instance', () => {
 
 app.whenReady().then(() =>
   start().catch((e) => {
-    dialog.showErrorBox('CorridorKey 2.0 Studio could not start', String(e && e.message ? e.message : e));
+    dialog.showErrorBox('Corridorkey2.0 studio-GUI could not start', String(e && e.message ? e.message : e));
     app.quit();
   }),
 );

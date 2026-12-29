@@ -1,4 +1,4 @@
-# CorridorKey 2.0 Studio
+# Corridorkey2.0 studio-GUI
 
 A local desktop/web GUI for the [CorridorKey 2.0](https://corridorkey.com) AI keyer. Import green-screen footage, render alpha / foreground / checker / cutout passes, and review them with a source-vs-result wipe, all on your own GPU. Nothing leaves your computer.
 
@@ -99,10 +99,17 @@ tests/         node:test suites
 
 ## Licences
 
+* **Commercial work**: your footage and results are yours. The engine and weights may not be resold, offered as a paid service or built into paid software without written permission; organisations over US$20M revenue need plugin seats. Some optional models are non-commercial. The licence text is what counts.
 * **This GUI**: MIT, © 2026 Moni Visual Pro, see [`LICENSE`](LICENSE).
 * **CorridorKey engine and weights**: Corridor Key Licence 2.0 (CC BY-NC-SA 4.0 + extra terms), see [`engine/CorridorKey2.0/LICENSE`](engine/CorridorKey2.0/LICENSE). Not MIT, not relicensed.
 * **More**: build and release guide in [`docs/BUILDING.md`](docs/BUILDING.md), roadmap and gap analysis in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 * **Other models and libraries**: see [`NOTICE.md`](NOTICE.md), [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and the engine's `THIRD_PARTY_NOTICES.md`. The same information is shown in the app's **Licenses** tab.
+
+## Download progress
+Models show size and KB/s. Engine setup shows an estimated KB/s, measured from pip's download folders (`data/pip`). `0 KB/s` can mean pip is unpacking or installing; check the log.
+
+## Updates
+The app reads `latest.json` from Moni Visual Pro's Firebase Hosting and Cloudflare Worker (softwareId `corridorkey-studio`), verifies SHA-256 and installs only when you click. To release: `npm version X.Y.Z --no-git-tag-version`, commit, push tag `vX.Y.Z`, publish the draft release, then approve it in the admin panel. A portable Windows copy is updated by hand.
 
 ## Installers and releases
 

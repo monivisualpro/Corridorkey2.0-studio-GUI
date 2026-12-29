@@ -1,6 +1,6 @@
 # Gap analysis and roadmap
 
-An honest look at what CorridorKey 2.0 Studio does well, what it lacks, and what other keying and roto tools offer that it does not. Competitor capabilities are described in general terms (they change between versions): check before quoting them.
+An honest look at what Corridorkey2.0 studio-GUI does well, what it lacks, and what other keying and roto tools offer that it does not. Competitor capabilities are described in general terms (they change between versions): check before quoting them.
 
 ## 0. Shipped in 2.5
 Hint creation inside the app (item 20, without the segmentation model), audio passthrough (item 4), finish notifications (item 15), and compositing **passes** (depth, normal, AO, flat colour, specular) with a relight preview. See `docs/PASSES_AND_HINT_MATE_PLAN.md`.

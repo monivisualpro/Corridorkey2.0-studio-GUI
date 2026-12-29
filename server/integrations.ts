@@ -7,12 +7,12 @@ function readScript(name: string): string {
   try {
     return fs.readFileSync(path.join(APP_ROOT, 'scripts', name), 'utf-8');
   } catch {
-    return `# ${name} was not found next to the app. Reinstall CorridorKey 2.0 Studio.`;
+    return `# ${name} was not found next to the app. Reinstall Corridorkey2.0 studio-GUI.`;
   }
 }
 
 export function integrationDocs(baseUrl: string): IntegrationDoc[] {
-  const api = `# CorridorKey 2.0 Studio HTTP API
+  const api = `# Corridorkey2.0 studio-GUI HTTP API
 
 Base address: ${baseUrl}
 The server only listens on this computer unless you start it with HOST=0.0.0.0.

@@ -2,7 +2,7 @@
 rem SPDX-License-Identifier: MIT
 rem Copyright (c) 2026 Moni Visual Pro
 rem
-rem CorridorKey 2.0 Studio - Windows setup helper.
+rem Corridorkey2.0 studio-GUI - Windows setup helper.
 rem
 rem   install.bat             Set up from source: tools + npm packages + build + desktop shortcut
 rem   install.bat /prereq     Only the run-time tools the app needs (Python, Git, FFmpeg)
@@ -11,7 +11,7 @@ rem   add /quiet to skip the "press any key" pause (the Windows installer does t
 rem
 rem Everything is printed on screen. Winget shows its own progress bar while it installs.
 setlocal EnableExtensions
-title CorridorKey 2.0 Studio - setup
+title Corridorkey2.0 studio-GUI - setup
 
 set "MODE=full"
 set "QUIET=0"
@@ -30,7 +30,7 @@ goto parse
 
 cd /d "%~dp0"
 echo.
-echo  CorridorKey 2.0 Studio - setup (%MODE% mode)
+echo  Corridorkey2.0 studio-GUI - setup (%MODE% mode)
 echo  ------------------------------------------------
 echo  Installing tools can take several minutes. Please keep this window open.
 echo.
@@ -133,7 +133,7 @@ if errorlevel 1 goto build_fail
 rem ---- step 5: shortcut -----------------------------------------------------
 echo.
 echo [step 5] Creating a desktop shortcut
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\CorridorKey 2.0 Studio.lnk');$s.TargetPath='%~dp0start.bat';$s.WorkingDirectory='%~dp0';$s.IconLocation='%~dp0build\icon.ico';$s.Save()"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Corridorkey2.0 studio-GUI.lnk');$s.TargetPath='%~dp0start.bat';$s.WorkingDirectory='%~dp0';$s.IconLocation='%~dp0build\icon.ico';$s.Save()"
 if errorlevel 1 echo [??] Could not create the shortcut. You can still run start.bat.
 goto finish
 

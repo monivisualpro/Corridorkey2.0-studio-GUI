@@ -21,7 +21,7 @@ export function licenseData(): LicenseData {
   const components: LicenseComponent[] = [
     {
       id: 'studio',
-      name: 'CorridorKey 2.0 Studio (this GUI)',
+      name: 'Corridorkey2.0 studio-GUI (this GUI)',
       role: 'Interface, local server and tooling',
       holder: 'Moni Visual Pro',
       licenseName: 'MIT License',

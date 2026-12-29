@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Compositing passes for CorridorKey Studio: depth, normal, AO, flat colour, specular.
+"""Compositing passes for Corridorkey2.0 studio-GUI: depth, normal, AO, flat colour, specular.
 
 Runs next to the CorridorKey engine and uses the Python environment of the engine.
 The geometry comes from MoGe-2 ViT-B (normal), which CorridorKey already downloads for
@@ -947,7 +947,7 @@ def main(argv: list[str] | None = None) -> int:
     shutil.rmtree(work, ignore_errors=True)
 
     manifest = {
-        "tool": "CorridorKey Studio passes", "version": VERSION, "clip": a.name, "backend": a.backend, "stages": stages,
+        "tool": "Corridorkey2.0 studio-GUI passes", "version": VERSION, "clip": a.name, "backend": a.backend, "stages": stages,
         "sourceFrames": {"start": a.start, "count": n_done, "fps": a.fps}, "size": {"width": a.width, "height": a.height},
         "workingSize": {"width": ww, "height": wh}, "format": fmt,
         "passes": {p: {"pattern": f"{a.name}_{p}/{a.name}_{p}.%06d.{fmt}", "frames": n_done} for p in want},

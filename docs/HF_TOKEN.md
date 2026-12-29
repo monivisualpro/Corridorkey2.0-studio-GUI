@@ -6,7 +6,7 @@ A token is **optional**. You need one when a download answers "Hugging Face asks
 
 1. Create a free account at <https://huggingface.co/join> and confirm your email.
 2. Open <https://huggingface.co/settings/tokens> and press **Create new token**.
-3. Choose the type **Read** (a fine-grained token also works if it has read access to the repositories you need). Name it, for example, "CorridorKey Studio".
+3. Choose the type **Read** (a fine-grained token also works if it has read access to the repositories you need). Name it, for example, "Corridorkey2.0 studio-GUI".
 4. Copy the token. It starts with `hf_` and Hugging Face shows it **only once**.
 5. For a gated model, open that model's page (the **Model page** link under each model on the Models page) while signed in to the same account and press **Agree and access repository**. Access is sometimes instant and sometimes needs the publisher's approval.
 

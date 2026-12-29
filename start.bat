@@ -3,7 +3,7 @@ rem SPDX-License-Identifier: MIT
 rem Copyright (c) 2026 Moni Visual Pro
 rem One-step launcher for Windows. Installs packages and builds on the first run.
 setlocal EnableExtensions
-title CorridorKey 2.0 Studio
+title Corridorkey2.0 studio-GUI
 cd /d "%~dp0"
 
 node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 20 ? 0 : 1)" >nul 2>nul
@@ -27,7 +27,7 @@ if errorlevel 1 goto failed
 :have_build
 
 if "%PORT%"=="" set "PORT=3000"
-echo Starting CorridorKey 2.0 Studio at http://localhost:%PORT%  (close this window to stop it)
+echo Starting Corridorkey2.0 studio-GUI at http://localhost:%PORT%  (close this window to stop it)
 start "" "http://localhost:%PORT%"
 call npm start
 echo.

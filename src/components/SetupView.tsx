@@ -1,4 +1,5 @@
-import { UpdateCheck } from './UpdateCheck';
+import { formatBytes } from '../lib/format';
+import { UpdatePanel } from './Updates';
 import type { AppConfig, DiagnosticReport, EngineFilesReport, EngineFlavor, SetupTask, SystemStatus } from '@shared/types';
 import { AlertTriangle, CheckCircle2, Cpu, Loader2, ShieldCheck, Wrench, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -110,7 +111,7 @@ export function SetupView({ config, onConfigChanged, onChanged }: { config: AppC
 
   return (
     <div className="scroll-thin mx-auto w-full max-w-5xl flex-1 space-y-5 overflow-y-auto p-6">
-      <UpdateCheck />
+      <UpdatePanel />
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Setup</h1>
         <p className="text-sm text-ink-soft">CorridorKey 2.0 needs an NVIDIA RTX 30-series or newer GPU (4 GB VRAM for up to 1440p, 6 GB for 4K), Python 3.10+, ffmpeg and PyTorch.</p>
@@ -175,6 +176,12 @@ export function SetupView({ config, onConfigChanged, onChanged }: { config: AppC
                   <span className="font-mono text-ink-faint">{Math.round(((task.status === 'completed' ? task.stepCount : Math.max(0, task.stepIndex - 1)) / task.stepCount) * 100)}%</span>
                 </div>
                 <ProgressBar value={((task.status === 'completed' ? task.stepCount : Math.max(0, task.stepIndex - 1)) / task.stepCount) * 100} label="Engine installation" tone={task.status === 'failed' ? 'bad' : 'ok'} indeterminate={running && task.stepIndex === 3} />
+                {task.status === 'running' && (
+                  <p role="status" className="font-mono text-xs">
+                    {((task.bytesPerSec ?? 0) / 1024).toFixed(0)} KB/s · {formatBytes(task.downloadedBytes ?? 0)} downloaded (estimate)
+                    {!task.bytesPerSec && ' · waiting or unpacking'}
+                  </p>
+                )}
                 <pre ref={logRef} tabIndex={0} aria-label="Installation log" className="scroll-thin max-h-60 overflow-auto rounded-md border border-line bg-bg p-3 font-mono text-xs text-ink-soft">
                   {task.logs.join('\n')}
                 </pre>

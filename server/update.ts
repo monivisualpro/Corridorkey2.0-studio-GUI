@@ -107,10 +107,11 @@ export async function checkForUpdate(current: string, { fetchFn = fetch, platfor
 
 export class Updater {
   state: UpdateState;
+  onResult?: (s: UpdateState) => void;
   private running: Promise<UpdateState> | null = null;
   constructor(private current: string, private run = checkForUpdate) { this.state = { status: 'idle', current }; }
   check(): Promise<UpdateState> {
-    this.running ??= this.run(this.current).then((s) => (this.state = s)).finally(() => (this.running = null));
+    this.running ??= this.run(this.current).then((s) => { this.state = s; this.onResult?.(s); return s; }).finally(() => (this.running = null));
     return this.running;
   }
   start(): void {

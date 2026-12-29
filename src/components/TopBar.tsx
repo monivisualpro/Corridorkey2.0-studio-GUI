@@ -40,7 +40,7 @@ export function TopBar({
       <div className="flex items-center gap-2.5">
         <img src="./favicon.svg" alt="" className="size-7 rounded" />
         <div className="leading-tight">
-          <p className="text-sm font-semibold tracking-tight">CorridorKey 2.0 Studio</p>
+          <p className="text-sm font-semibold tracking-tight">Corridorkey2.0 studio-GUI</p>
           <p className="text-xs text-ink-faint">GUI by Moni Visual Pro</p>
         </div>
       </div>

@@ -1,6 +1,6 @@
 # Notice: which licence covers what
 
-CorridorKey 2.0 Studio is made of three kinds of material. They are **not** all under the same licence.
+Corridorkey2.0 studio-GUI is made of three kinds of material. They are **not** all under the same licence.
 
 | Part | Where | Licence | Holder |
 |---|---|---|---|

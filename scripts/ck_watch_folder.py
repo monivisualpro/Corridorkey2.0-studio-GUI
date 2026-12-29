@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Moni Visual Pro
-"""Key every clip that appears in a folder, using a running CorridorKey 2.0 Studio.
+"""Key every clip that appears in a folder, using a running Corridorkey2.0 studio-GUI.
 
     python ck_watch_folder.py ./incoming --out ./keyed --outputs alpha cutout
 

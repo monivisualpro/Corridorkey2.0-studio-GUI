@@ -1,15 +1,15 @@
 ; SPDX-License-Identifier: MIT
 ; Copyright (c) 2026 Moni Visual Pro
 ;
-; Inno Setup 6.3+ script for CorridorKey 2.0 Studio.
+; Inno Setup 6.3+ script for Corridorkey2.0 studio-GUI.
 ; Build:  npm run installer:win        (packs the Electron app, then calls ISCC)
 ;    or:  ISCC /DAppVersion=2.1.0 installer\CorridorKeyStudio.iss
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
-#define AppName      "CorridorKey 2.0 Studio"
-#define AppExe       "CorridorKey 2.0 Studio.exe"
+#define AppName      "Corridorkey2.0 studio-GUI"
+#define AppExe       "Corridorkey2.0 studio-GUI.exe"
 #define AppPublisher "Moni Visual Pro"
 #define SourceDir    "..\dist_electron\win-unpacked"
 
@@ -29,7 +29,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist_electron\installer
-OutputBaseFilename=CorridorKey-2.0-Studio-{#AppVersion}-win-inno-setup
+OutputBaseFilename=Corridorkey2.0-studio-GUI-{#AppVersion}-win-inno-setup
 SetupIconFile=..\build\icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2/max

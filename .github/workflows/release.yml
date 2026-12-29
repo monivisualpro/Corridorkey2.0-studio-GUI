@@ -1,6 +1,6 @@
 name: Release
 
-# Builds every download for CorridorKey 2.0 Studio and drafts a GitHub release.
+# Builds every download for Corridorkey2.0 studio-GUI and drafts a GitHub release.
 #
 #   Windows : setup .exe (NSIS), portable .exe, portable .zip, optional Inno Setup .exe
 #   macOS   : .dmg and portable .zip, for Apple Silicon (arm64) and Intel (x64)

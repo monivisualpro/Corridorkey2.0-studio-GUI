@@ -1,3 +1,4 @@
+import { UpdateCard } from './components/Updates';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { IntegrationsView } from './components/IntegrationsView';
 import { LicensesView } from './components/LicensesView';
@@ -151,6 +152,7 @@ export default function App() {
           {tab === 'integrations' && <IntegrationsView />}
           {tab === 'licenses' && <LicensesView />}
         </main>
+        <UpdateCard />
         <StatusBar jobs={jobList} notify={notify} onNotify={setNotify} />
       </div>
     </ToastProvider>

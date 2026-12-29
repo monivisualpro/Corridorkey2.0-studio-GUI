@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import { meter } from './netmeter';
+import { DATA_DIR } from './env';
 import { randomUUID } from 'node:crypto';
 import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
@@ -168,12 +171,21 @@ export class SetupManager {
   }
 
   private exec(cmd: string, args: string[], cfg: AppConfig): Promise<number | null> {
-    return new Promise((resolve) => {
+    const work = path.join(DATA_DIR, 'pip');
+    const [tmp, cache] = [path.join(work, 'tmp'), path.join(work, 'cache')];
+    fs.mkdirSync(tmp, { recursive: true });
+    const task = this.task;
+    const stop = meter(work, (bytes, speed) => {
+      if (task) Object.assign(task, { downloadedBytes: (task.downloadedBytes ?? 0) + Math.max(0, bytes - seen), bytesPerSec: speed });
+      seen = bytes;
+    });
+    let seen = 0;
+    return new Promise<number | null>((resolve) => {
       let child: ChildProcess;
       try {
         child = spawn(cmd, args, {
           cwd: cfg.engineDir,
-          env: { ...process.env, PIP_DISABLE_PIP_VERSION_CHECK: '1', PYTHONUNBUFFERED: '1', PYTHONIOENCODING: 'utf-8' },
+          env: { ...process.env, PIP_DISABLE_PIP_VERSION_CHECK: '1', PYTHONUNBUFFERED: '1', PYTHONIOENCODING: 'utf-8', TMPDIR: tmp, TEMP: tmp, TMP: tmp, PIP_CACHE_DIR: cache },
           detached: !isWindows,
           windowsHide: true,
           stdio: ['ignore', 'pipe', 'pipe'],
@@ -200,6 +212,9 @@ export class SetupManager {
         if (carry.trim()) this.log(carry.trim());
         resolve(code);
       });
+    }).finally(() => {
+      stop();
+      if (task) task.bytesPerSec = 0;
     });
   }
 }

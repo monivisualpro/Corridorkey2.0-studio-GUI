@@ -1,6 +1,6 @@
 {
   "name": "corridorkey-studio",
-  "productName": "CorridorKey 2.0 Studio",
+  "productName": "Corridorkey2.0 studio-GUI",
   "version": "0.0.0",
   "description": "Desktop/web GUI for the CorridorKey 2.0 AI keying engine, by Moni Visual Pro.",
   "author": "Moni Visual Pro",
@@ -33,6 +33,7 @@
     "test:ui:scopes": "cross-env UI_SCRIPT=scopes.py python3 tests/ui/run.py",
     "test:ui:viewer": "cross-env UI_SCRIPT=viewer.py python3 tests/ui/run.py",
     "test:ui:backdrop": "cross-env UI_SCRIPT=backdrop.py python3 tests/ui/run.py",
+    "test:ui:update": "cross-env UI_SCRIPT=update.py python3 tests/ui/run.py",
     "test:passes": "python3 -W ignore tests/passes/test_passes.py && python3 -W ignore tests/passes/test_propagate.py && python3 -W ignore tests/passes/test_segment.py"
   },
   "dependencies": {
@@ -59,7 +60,7 @@
   },
   "build": {
     "appId": "com.monivisualpro.corridorkey2studio",
-    "productName": "CorridorKey 2.0 Studio",
+    "productName": "Corridorkey2.0 studio-GUI",
     "directories": {
       "output": "dist_electron",
       "buildResources": "build"
@@ -95,7 +96,7 @@
         "portable",
         "zip"
       ],
-      "artifactName": "CorridorKey-2.0-Studio-${version}-win-${arch}.${ext}"
+      "artifactName": "Corridorkey2.0-studio-GUI-${version}-win-${arch}.${ext}"
     },
     "mac": {
       "icon": "build/icon.png",
@@ -104,7 +105,7 @@
         "zip"
       ],
       "category": "public.app-category.video",
-      "artifactName": "CorridorKey-2.0-Studio-${version}-mac-${arch}.${ext}"
+      "artifactName": "Corridorkey2.0-studio-GUI-${version}-mac-${arch}.${ext}"
     },
     "linux": {
       "icon": "build/icon.png",
@@ -118,7 +119,7 @@
       "maintainer": "Moni Visual Pro <noreply@users.noreply.github.com>",
       "synopsis": "AI green-screen keyer GUI for CorridorKey 2.0",
       "description": "Local GUI for the CorridorKey 2.0 AI keyer: import clips, render alpha, foreground and cutout passes and review them. Requires an NVIDIA RTX GPU.",
-      "artifactName": "CorridorKey-2.0-Studio-${version}-linux-${arch}.${ext}"
+      "artifactName": "Corridorkey2.0-studio-GUI-${version}-linux-${arch}.${ext}"
     },
     "copyright": "Copyright (c) 2026 Moni Visual Pro (MIT). Engine: Corridor Digital, see NOTICE.md",
     "nsis": {
@@ -127,14 +128,14 @@
       "allowToChangeInstallationDirectory": true,
       "license": "build/LICENSES_COMBINED.txt",
       "deleteAppDataOnUninstall": false,
-      "artifactName": "CorridorKey-2.0-Studio-${version}-win-setup.${ext}",
-      "shortcutName": "CorridorKey 2.0 Studio"
+      "artifactName": "Corridorkey2.0-studio-GUI-${version}-win-setup.${ext}",
+      "shortcutName": "Corridorkey2.0 studio-GUI"
     },
     "portable": {
-      "artifactName": "CorridorKey-2.0-Studio-${version}-win-portable.${ext}"
+      "artifactName": "Corridorkey2.0-studio-GUI-${version}-win-portable.${ext}"
     },
     "dmg": {
-      "title": "CorridorKey 2.0 Studio ${version}"
+      "title": "Corridorkey2.0 studio-GUI ${version}"
     },
     "deb": {
       "recommends": [
@@ -146,10 +147,10 @@
       ]
     }
   },
-  "homepage": "https://github.com/YOUR-USER/corridorkey-studio",
+  "homepage": "https://github.com/monivisualpro/Corridorkey2.0-studio-GUI",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YOUR-USER/corridorkey-studio.git"
+    "url": "git+https://github.com/monivisualpro/Corridorkey2.0-studio-GUI.git"
   },
   "engineRevision": "2"
 }

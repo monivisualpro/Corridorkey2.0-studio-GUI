@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Moni Visual Pro
-"""Command line client for a running CorridorKey 2.0 Studio server.
+"""Command line client for a running Corridorkey2.0 studio-GUI server.
 
 Uploads a clip, starts a keying job, waits for it and downloads the results.
 Uses only the Python standard library.

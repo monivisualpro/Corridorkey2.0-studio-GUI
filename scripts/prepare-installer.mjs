@@ -11,7 +11,7 @@ const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf-8');
 const bar = '='.repeat(78);
 
 const text = [
-  'CorridorKey 2.0 Studio installs two kinds of software under different licences.',
+  'Corridorkey2.0 studio-GUI installs two kinds of software under different licences.',
   'Please read both. Installing means you accept both.',
   '',
   bar,

@@ -7,7 +7,7 @@ import { APP_ROOT, HOST, PORT } from './env';
 async function main(): Promise<void> {
   const ctx = createContext();
   const app = createApp(ctx);
-  ctx.updater.start();
+  ctx.updates.updater.start();
   const isProd = process.env.NODE_ENV === 'production' || process.env.ELECTRON_RUN === '1';
 
   if (isProd) {
@@ -38,7 +38,7 @@ async function main(): Promise<void> {
   app.use(errorHandler);
 
   const server = app.listen(PORT, HOST, () => {
-    console.log(`CorridorKey 2.0 Studio is running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+    console.log(`Corridorkey2.0 studio-GUI is running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
     if (HOST !== '127.0.0.1' && HOST !== 'localhost' && HOST !== '::1') {
       console.warn('WARNING: the server is reachable from other computers. It can start renders and write files, so only do this on a trusted network.');
     }

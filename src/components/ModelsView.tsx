@@ -134,7 +134,7 @@ function ModelRow({ m, onChanged }: { m: ModelInfo; onChanged: () => void }) {
           <p className="flex flex-wrap justify-between gap-2 font-mono text-xs text-ink-faint">
             <span>
               {formatBytes(m.progressBytes)} of {formatBytes(m.totalBytes)}
-              {m.status === 'downloading' && m.speedBytesPerSec > 0 && ` · ${formatBytes(m.speedBytesPerSec)}/s`}
+              {m.status === 'downloading' && ` · ${(m.speedBytesPerSec / 1024).toFixed(0)} KB/s`}
               {m.status === 'downloading' && m.etaSeconds > 0 && ` · ${formatDuration(m.etaSeconds)} left`}
             </span>
             {m.detail && <span className="font-sans text-ink-soft">{m.detail}</span>}

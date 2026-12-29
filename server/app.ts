@@ -1,5 +1,5 @@
 import { ensureScript } from './passes';
-import { Updater } from './update';
+import { createUpdates } from './updateService';
 import { APP_VERSION } from './env';
 import { loadVram, unloadVram, vramState } from './vram';
 import { resolvePython } from './system';
@@ -44,7 +44,7 @@ export interface AppContext {
   passes: PassManager;
   setup: SetupManager;
   gate: GpuGate;
-  updater: Updater;
+  updates: ReturnType<typeof createUpdates>;
 }
 
 export function createContext(): AppContext {
@@ -60,7 +60,7 @@ export function createContext(): AppContext {
   const jobs = new JobManager(get, clips, () => runPreflight(get()), gate);
   const passes = new PassManager(get, clips, gate);
   const setup = new SetupManager(get);
-  return { config, projects, presets, models, hfToken, acks, clips, jobs, passes, setup, gate, updater: new Updater(APP_VERSION) };
+  return { config, projects, presets, models, hfToken, acks, clips, jobs, passes, setup, gate, updates: createUpdates() };
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -116,8 +116,17 @@ export function createApp(ctx: AppContext): express.Express {
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
   // ------------------------------------------------------------- system
-  app.get('/api/update', (_req, res) => res.json(ctx.updater.state));
-  app.post('/api/update/check', wrap(async (_req, res) => { res.json(await ctx.updater.check()); }));
+  const u = ctx.updates;
+  app.get('/api/update', (_req, res) => res.json(u.view()));
+  app.post('/api/update/check', wrap(async (_req, res) => { await u.updater.check(); res.json(u.view()); }));
+  app.post('/api/update/download', (_req, res) => { u.download(); res.json(u.view()); });
+  app.post('/api/update/cancel', (_req, res) => { u.installer.cancel(); res.json(u.view()); });
+  app.post('/api/update/later', (_req, res) => { u.installer.later(); res.json(u.view()); });
+  app.post('/api/update/auto', (req, res) => { u.setAuto(req.body?.auto === true); res.json(u.view()); });
+  app.post('/api/update/install', wrap(async (_req, res) => {
+    try { await u.installer.install(ctx.gate.busy > 0); } catch (e) { return res.status(409).json({ error: (e as Error).message }); }
+    res.json(u.view());
+  }));
   app.get('/api/vram', (_req, res) => res.json(vramState()));
   app.post('/api/vram/unload', wrap(async (_req, res) => { await unloadVram(); res.json(vramState()); }));
   app.post('/api/vram/load/:id', wrap(async (req, res) => {
