@@ -1,8 +1,9 @@
 name: CI
 
-# Manual only: Actions > CI > Run workflow.
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: read

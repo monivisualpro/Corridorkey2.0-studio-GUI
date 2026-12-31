@@ -6,8 +6,10 @@ name: Release
 #   macOS   : .dmg and portable .zip, for Apple Silicon (arm64) and Intel (x64)
 #   Linux   : .deb, portable AppImage, portable .tar.gz
 #
-# Release: push a tag such as v0.0.1. The files take their version from the tag.
-# "Run workflow" only makes test artifacts, with the package.json version.
+# Release: bump "version" in package.json, commit, then
+#   git tag v2.2.0 && git push --follow-tags
+# (the tag must equal the package.json version). Use "Run workflow" for a test build
+# that only produces downloadable artifacts and does not create a release.
 on:
   push:
     tags: ['v*']
@@ -36,10 +38,14 @@ jobs:
           python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: npm ci
-      - name: Set the version from the release tag
+
+      - name: Tag matches package.json version
         if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          if [ "$PKG" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${PKG}"; exit 1
+          fi
 
       - run: npm run lint
       - run: npm test
@@ -56,10 +62,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Set the version from the release tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
       - run: npm run licenses
       - name: Set homepage
         shell: bash
@@ -105,10 +107,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Set the version from the release tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
       - run: npm run licenses
       - name: Set homepage
         run: npm pkg set homepage="$HOMEPAGE" repository.url="git+$HOMEPAGE.git"
@@ -139,10 +137,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Set the version from the release tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
       - run: npm run licenses
       - name: Set homepage
         run: npm pkg set homepage="$HOMEPAGE" repository.url="git+$HOMEPAGE.git"

@@ -17,7 +17,7 @@ try:
 
       # labels
       keying = pg.locator('li', has=pg.get_by_role('heading', name=re.compile('^CorridorKey', re.I))).first
-      expect(keying.get_by_text('Non-commercial', exact=True)).to_be_visible(); ok("CorridorKey's own weights are labelled Non-commercial")
+      expect(keying.get_by_text('Commercial use with terms', exact=True)).to_be_visible(); ok("CorridorKey's own weights show commercial use with terms")
       opt = pg.get_by_role('region', name='Optional models')
       expect(opt).to_be_visible()
       names = opt.get_by_role('heading', level=3).all_inner_texts()
@@ -61,6 +61,6 @@ try:
       expect(card.get_by_text('No token')).to_be_visible(timeout=8000); ok('the token can be removed')
       b.close()
 except Exception as e:
-  print('FAIL:', str(e).split('Call log')[0][:700])
+  print('FAIL:', str(e)[:600])
 print('\n'.join(errs) or 'NO CONSOLE ERRORS')
 sys.exit(0 if (len(steps) == 10 and not errs) else 1)

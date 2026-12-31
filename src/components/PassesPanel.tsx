@@ -60,7 +60,7 @@ const statusTone = (s: PassRun['status']) => (s === 'completed' ? 'ok' : s === '
 
 export function PassesPanel({ clip, range, runs, onChanged, depthColour, onDepthColour, onShow, onRelight, only }: Props) {
   const toast = useToast();
-  const [p, setP] = useState<PassParams>({ ...DEFAULT_PASSES, kinds: DEFAULT_PASSES.kinds.filter((k) => only.includes(k)) });
+  const [p, setP] = useState<PassParams>({ ...DEFAULT_PASSES, kinds: only.includes('normal') ? ['normal', 'ao', 'flat', 'specular'] : ['depth'] });
   const [useRange, setUseRange] = useState(true);
   const [busy, setBusy] = useState(false);
   const set = (patch: Partial<PassParams>) => setP((x) => ({ ...x, ...patch }));
@@ -81,6 +81,7 @@ export function PassesPanel({ clip, range, runs, onChanged, depthColour, onDepth
     }
   };
 
+  const mine = runs.filter((r) => r.params.kinds.some((k) => only.includes(k)));
   const act = async (fn: () => Promise<unknown>, ok?: string) => {
     try {
       await fn();
@@ -118,14 +119,13 @@ export function PassesPanel({ clip, range, runs, onChanged, depthColour, onDepth
 
       {(has('depth') || has('normal') || has('ao') || (has('flat') && p.material === 'fast')) && (
         <>
-          <Field label="Depth model">
+          <Field label={only.includes('depth') ? 'Depth model' : 'Geometry model (normals, AO, flat colour)'}>
             {(id) => (
               <Select id={id} value={p.geometry} onChange={(e) => set({ geometry: e.target.value as GeometryModel })}>
                 {GEOMETRY_MODELS.map((g) => <option key={g} value={g}>{GEOMETRY_INFO[g].label}{GEOMETRY_INFO[g].commercial ? '' : ' (non-commercial)'}</option>)}
               </Select>
             )}
           </Field>
-          <p className={`text-xs ${GEOMETRY_INFO[p.geometry].commercial ? 'text-ink-faint' : 'text-danger'}`}>{GEOMETRY_INFO[p.geometry].note}</p>
           <ModelBar modelId={p.geometry === 'da3' ? 'da3_metric_large' : p.geometry} commercial={GEOMETRY_INFO[p.geometry].commercial} licence={GEOMETRY_INFO[p.geometry].note} />
         </>
       )}
@@ -135,11 +135,21 @@ export function PassesPanel({ clip, range, runs, onChanged, depthColour, onDepth
         onChange={(v) => set({ material: v, ...(v === 'fast' ? { kinds: p.kinds.filter((k) => !AI_PASS_KINDS.includes(k)) } : {}) })}
         options={[{ value: 'fast', label: 'Fast (approximate)' }, { value: 'ai', label: 'AI (Marigold IID)' }]}
       />}
+      {only.includes('normal') && (
+        <>
       <p className="text-xs text-ink-faint">
         {p.material === 'ai'
           ? 'AI makes Flat colour and Specular better and unlocks Roughness and Metallic. Needs the optional Marigold models (Models page; RAIL licence: commercial use with use restrictions). No Hint Mate hint is involved.'
           : 'Fast is built in: quick, no download, approximate. Roughness and Metallic are only available with AI.'}
       </p>
+          {p.material === 'ai' && (
+            <>
+              <ModelBar modelId="marigold_iid_lighting" commercial licence="Marigold lighting (flat colour, specular): RAIL licence, commercial use with use restrictions." />
+              <ModelBar modelId="marigold_iid_appearance" commercial licence="Marigold appearance (roughness, metallic): RAIL licence, commercial use with use restrictions." />
+            </>
+          )}
+        </>
+      )}
 
       <p className="rounded-md border border-line bg-raised/40 p-2.5 text-xs text-ink-soft">
         <strong className="font-medium text-ink">Graphics memory:</strong> nothing is loaded until you press Make passes. Each model loads for its own stage, is unloaded and its memory handed back before the next one loads, and everything is gone when the run ends. Rendering, passes and click-to-select each use the card on their own, one at a time. Specular (Fast) needs no model, and matte tools and compositing previews use no graphics card.
@@ -191,11 +201,11 @@ export function PassesPanel({ clip, range, runs, onChanged, depthColour, onDepth
         Make passes ({frames} frame{frames === 1 ? '' : 's'})
       </Button>
 
-      <Toggle label="Show depth in colour in the viewer" checked={depthColour} onChange={onDepthColour} hint="Viewer only. The files stay grey." />
+      {only.includes('depth') && <Toggle label="Show depth in colour in the viewer" checked={depthColour} onChange={onDepthColour} hint="Viewer only. The files stay grey." />}
 
-      {runs.length > 0 && (
+      {mine.length > 0 && (
         <ul className="space-y-2" aria-label="Pass runs for this clip">
-          {runs.slice(0, 6).map((r) => (
+          {mine.slice(0, 6).map((r) => (
             <li key={r.id} className="space-y-2 rounded-md border border-line p-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate text-xs font-medium">{r.params.kinds.map((k) => PASS_INFO[k].label.split(' ')[0]).join(', ')}</span>

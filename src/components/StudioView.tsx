@@ -1,3 +1,4 @@
+import { ResizeHandle, usePanelWidth } from './ResizeHandle';
 import { ModelBar } from './ModelBar';
 import type { AppConfig, ClipInfo, GarbagePolygon, HintAsset, HintKeyParams, PassRun, Job, JobParams, OutputKind, Preflight, Preset, Project, RefineParams } from '@shared/types';
 import { AlertTriangle, ArrowLeftRight, ChevronDown, Film, FlaskConical, FolderOpen, Layers, Play, Redo2, Trash2, Undo2, Upload, X } from 'lucide-react';
@@ -140,6 +141,8 @@ export function StudioView({ project, active, registerFlush, clips, jobs, prefli
   const [selPoints, setSelPoints] = useState<{ x: number; y: number; positive: boolean }[]>([]);
   // compositing passes
   const [passRuns, setPassRuns] = useState<PassRun[]>([]);
+  const left = usePanelWidth('ck-left-width', 256, 200, 480);
+  const right = usePanelWidth('ck-right-width', 320, 280, 640);
   const [setup, setSetup] = useState<'key' | 'maps' | 'depth'>('key');
   const [depthColour, setDepthColour] = useState(true);
   const [relightRun, setRelightRun] = useState<PassRun | null>(null);
@@ -234,11 +237,11 @@ export function StudioView({ project, active, registerFlush, clips, jobs, prefli
     }
     const hintVideo = clip?.hints.find((h) => h.kind === 'video');
     if (clip && hintVideo) out.push({ id: 'hint', label: 'Hint video', url: `/media/clips/${clip.id}/hints/${hintVideo.id}/view`, offset: 0, frames: clip.frames });
-    // the newest finished pass run supplies one layer per pass
-    const run = passRuns.find((r) => r.status === 'completed' && r.outputs.length > 0);
-    if (run) {
+    // each pass comes from the newest finished run that made it
+    const seen = new Set<string>();
+    for (const run of passRuns.filter((r) => r.status === 'completed')) {
       for (const o of run.outputs) {
-        if (o.previewUrl) out.push({ id: `pass-${o.kind}`, label: PASS_INFO[o.kind].label, url: `${o.previewUrl}?v=${run.finishedAt ?? ''}`, offset: run.startFrame, frames: run.totalFrames, colormap: o.kind === 'depth' && depthColour ? 'turbo' : undefined });
+        if (o.previewUrl && !seen.has(o.kind) && seen.add(o.kind)) out.push({ id: `pass-${o.kind}`, label: PASS_INFO[o.kind].label, url: `${o.previewUrl}?v=${run.finishedAt ?? ''}`, offset: run.startFrame, frames: run.totalFrames, colormap: o.kind === 'depth' && depthColour ? 'turbo' : undefined });
       }
     }
     return out;
@@ -659,7 +662,7 @@ export function StudioView({ project, active, registerFlush, clips, jobs, prefli
       )}
 
       {/* ------------------------------------------------------ clip library */}
-      <aside aria-label="Clip library" className="flex max-h-56 w-full shrink-0 flex-col border-b border-line bg-surface lg:max-h-none lg:w-64 lg:border-b-0 lg:border-r">
+      <aside aria-label="Clip library" style={{ '--panel': `${left.width}px` } as React.CSSProperties} className="flex max-h-56 w-full shrink-0 flex-col border-b border-line bg-surface lg:max-h-none lg:w-[var(--panel)] lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between gap-1 px-3 py-2.5">
           <h2 className="text-sm font-semibold">Clips</h2>
           <div className="flex items-center gap-1">
@@ -751,6 +754,7 @@ export function StudioView({ project, active, registerFlush, clips, jobs, prefli
           )}
         </ul>
       </aside>
+      <ResizeHandle panel={left} side="left" label="Resize clip panel" />
 
       {/* ------------------------------------------------------------ viewer */}
       <section aria-label="Viewer" className="flex min-h-[22rem] min-w-0 flex-1 flex-col bg-bg">
@@ -955,7 +959,8 @@ export function StudioView({ project, active, registerFlush, clips, jobs, prefli
       </section>
 
       {/* --------------------------------------------------------- inspector */}
-      <aside aria-label="Render settings" className="scroll-thin flex max-h-[50vh] w-full shrink-0 flex-col overflow-y-auto border-t border-line bg-surface lg:max-h-none lg:w-80 lg:border-l lg:border-t-0">
+      <ResizeHandle panel={right} side="right" label="Resize settings panel" />
+      <aside aria-label="Render settings" style={{ '--panel': `${right.width}px` } as React.CSSProperties} className="scroll-thin flex max-h-[50vh] w-full shrink-0 flex-col overflow-y-auto border-t border-line bg-surface lg:max-h-none lg:w-[var(--panel)] lg:border-l lg:border-t-0">
         <div role="tablist" aria-label="Setup" className="flex shrink-0 border-b border-line">
           {([['key', 'Keying'], ['maps', 'Materials'], ['depth', 'Depth map']] as const).map(([id, label]) => (
             <button key={id} role="tab" aria-selected={setup === id} onClick={() => setSetup(id)} className={`flex-1 py-2 text-xs font-semibold ${setup === id ? 'border-b-2 border-current' : 'text-ink-faint'}`}>{label}</button>
@@ -1061,6 +1066,44 @@ export function StudioView({ project, active, registerFlush, clips, jobs, prefli
                 <Slider label="Hint quality" value={d.hintQuality} min={0} max={1} step={0.05} onChange={(v) => setDraft({ hintQuality: v })} format={(v) => v.toFixed(2)} hint="0.95 for a clean matte, 0.75 for a rough one, 0.5 for a scribble." />
                 <Toggle label="Carry the model's own hints forward" checked={d.carryHint} onChange={(v) => setDraft({ carryHint: v })} hint={d.hintMode === 'video' ? 'Turn off to follow your hint video literally.' : undefined} />
               </div>
+            )}
+          </Section>
+
+          <Section title="Hint Mate (paint and select)" defaultOpen={hintOpen}>
+            {clip ? (
+              <HintMatePanel
+                clip={clip}
+                hintFrame={hintFrame}
+                frame={frame}
+                onSeek={seekTo}
+                open={hintOpen}
+                onOpen={setHintOpen}
+                tool={hintTool}
+                onTool={setHintTool}
+                size={hintSize}
+                onSize={setHintSize}
+                softness={hintSoft}
+                onSoftness={setHintSoft}
+                opacity={hintOpacity}
+                onOpacity={setHintOpacity}
+                painter={painterRef}
+                painterState={painterState}
+                anywhere={paintAnywhere}
+                onAnywhere={setPaintAnywhere}
+                select={{ method: selMethod, tolerance: selTol, count: selPoints.length }}
+                onSelectMethod={(m) => { setSelMethod(m); if (selPoints.length) void runSelect(selPoints, m, selTol); }}
+                onSelectTolerance={(v) => { setSelTol(v); if (selPoints.length) void runSelect(selPoints, selMethod, v); }}
+                onSelectClear={() => setSelPoints([])}
+                onSelectText={runText}
+                keyParams={hintKey}
+                onKey={(patch) => setHintKey((k) => ({ ...k, ...patch }))}
+                shownJob={shownJob}
+                depthRun={passRuns.find((r) => r.status === 'completed' && r.outputs.some((o) => o.kind === 'depth')) ?? null}
+                onClipsChanged={onClipsChanged}
+                onHintMade={(kind) => setDraft({ hintMode: kind })}
+              />
+            ) : (
+              <p className="text-xs text-ink-faint">Import a clip to paint a hint.</p>
             )}
           </Section>
 

@@ -10,6 +10,7 @@ import { useToast } from './ui';
 export function PresetMenu({ onApply, onSaveCurrent }: { onApply: (p: Preset) => void; onSaveCurrent: (name: string) => Promise<Preset> }) {
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  const [at, setAt] = useState({ top: 0, left: 0 });
   const [saving, setSaving] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -21,11 +22,11 @@ export function PresetMenu({ onApply, onSaveCurrent }: { onApply: (p: Preset) =>
 
   return (
     <div ref={box} className="relative">
-      <button aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-xs text-ink-soft hover:border-line-strong hover:text-ink">
+      <button aria-haspopup="menu" aria-expanded={open} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setAt({ top: r.bottom + 4, left: Math.max(8, r.right - 288) }); setOpen((o) => !o); }} className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-xs text-ink-soft hover:border-line-strong hover:text-ink">
         Presets <ChevronDown className="size-3" aria-hidden />
       </button>
       {open && (
-        <div role="menu" aria-label="Presets" className="absolute right-0 top-9 z-40 w-72 rounded-lg border border-line-strong bg-surface p-1.5 shadow-2xl">
+        <div role="menu" aria-label="Presets" style={at} className="scroll-thin fixed z-50 max-h-[70vh] w-72 overflow-y-auto rounded-lg border border-line-strong bg-surface p-1.5 shadow-2xl">
           <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Built in</p>
           {builtIn.map((p) => (
             <button key={p.id} role="menuitem" onClick={() => { onApply(p); setOpen(false); }} className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-sm text-ink-soft hover:bg-raised/60 hover:text-ink">
