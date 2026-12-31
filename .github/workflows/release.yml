@@ -85,7 +85,7 @@ jobs:
         env:
           ISCC: C:\Program Files (x86)\Inno Setup 6\ISCC.exe
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: |
@@ -116,7 +116,7 @@ jobs:
           # Unsigned build. To sign and notarise add CSC_LINK, CSC_KEY_PASSWORD and the
           # APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD / APPLE_TEAM_ID secrets and remove this line.
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos
           path: |
@@ -142,7 +142,7 @@ jobs:
         run: npm pkg set homepage="$HOMEPAGE" repository.url="git+$HOMEPAGE.git"
       - name: Build .deb, AppImage and tar.gz
         run: npm run pack:linux
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: |
